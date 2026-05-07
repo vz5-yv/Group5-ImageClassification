@@ -1,159 +1,59 @@
-# Group5 - Image Classification (v2)
-Dự án xây dựng hệ thống **Image Classification** (phân loại ảnh) bao gồm:
-- Huấn luyện mô hình và lưu mô hình dưới dạng file `.pkl`
-- Triển khai mô hình dưới dạng **FastAPI server** với endpoint dự đoán
-- Đóng gói chạy bằng **Docker**
-- Tích hợp giao diện Web + script client gọi API
+# MỤC LỤC CHI TIẾT (DỰ ÁN PHÂN LOẠI ẢNH VỆ TINH - C# ML.NET)
+
+## LỜI MỞ ĐẦU
+---
+
+## CHƯƠNG 1: TỔNG QUAN VỀ ĐỀ TÀI VÀ CÔNG NGHỆ SỬ DỤNG
+### 1.1. Giới thiệu bài toán phân tích ảnh vệ tinh
+### 1.2. Công nghệ cốt lõi
+- **1.2.1. Ngôn ngữ C# và nền tảng .NET 8 SDK**
+- **1.2.2. Thư viện ML.NET và công cụ Model Builder**
+- **1.2.3. Framework ASP.NET Core Minimal API**
+- **1.2.4. Công nghệ Containerization với Docker**
 
 ---
 
-## 1) Tổng quan kiến trúc
-Luồng hoạt động chính:
-
-1. **Train model** bằng Python  
-2. **Lưu model** bằng `pickle` → file `image_model.pkl` (hoặc `model.pkl` tùy chuẩn đặt tên)  
-3. **FastAPI server** load file `.pkl` và cung cấp API `/predict`  
-4. Người dùng có thể:
-   - Upload ảnh trực tiếp trên Web UI (tích hợp trong server)
-   - Hoặc gọi API bằng `client.py` (requests)
+## CHƯƠNG 2: XÂY DỰNG VÀ HUẤN LUYỆN MÔ HÌNH AI (AI Engineer)
+### 2.1. Chuẩn bị và gán nhãn tập dữ liệu ảnh vệ tinh
+### 2.2. Huấn luyện mô hình Image Classification với ML.NET Model Builder
+### 2.3. Phân tích các chỉ số đánh giá (Accuracy, Micro-score, Macro-score)
+### 2.4. Xuất bản và quản lý file mô hình (`ML.mlnet`)
+- **2.4.1. Cấu trúc file ML.consumption.cs và ML.training.cs**
+- **2.4.2. Cơ chế lưu trữ Model Persistence trong .NET**
 
 ---
 
-## 2) Phân công thành viên & nhiệm vụ
-
-### Thành viên A: AI Engineer — **Bế Văn Duy**
-Chịu trách nhiệm về phần cốt lõi Machine Learning, đảm bảo mô hình hoạt động đúng trước khi triển khai.
-
-**Nhiệm vụ cụ thể:**
-- Xây dựng và huấn luyện mô hình (có thể dùng các thư viện như Scikit-learn / PyTorch tùy bài toán).
-- Thực hiện **Model Persistence**: dùng thư viện `pickle` để lưu mô hình đã huấn luyện thành file `.pkl`.
-- Kiểm tra tính đúng đắn của việc **load lại mô hình** để dự đoán dữ liệu mới.
-
-**Đầu ra:**
-- File mô hình: `image_model.pkl` (hoặc `model.pkl` theo thống nhất đặt tên)
-- Script train: `train.py`
-- Định nghĩa model: `model.py`
+## CHƯƠNG 3: PHÁT TRIỂN HỆ THỐNG BACK-END API (Back-end Developer)
+### 3.1. Thiết lập Project Web API (.csproj) và quản lý NuGet Packages
+### 3.2. Cấu hình PredictionEnginePool trong Program.cs
+### 3.3. Xây dựng Endpoint `/predict` xử lý dữ liệu Image Stream
+- **3.3.1. Tiếp nhận file qua IFormFile**
+- **3.3.2. Chuyển đổi MemoryStream sang ModelInput**
+### 3.4. Tích hợp và cấu hình Swagger UI (Swashbuckle) để tài liệu hóa API
 
 ---
 
-### Thành viên B: Back-end Developer — **Nguyễn Minh Hiếu**
-Xây dựng hệ thống server để kết nối mô hình với bên ngoài.
-
-**Nhiệm vụ cụ thể:**
-- Sử dụng framework **FastAPI** để khởi tạo ứng dụng server.
-- Thiết lập các endpoint: `/` và quan trọng nhất là `/predict`.
-- Lập trình logic xử lý: nhận input (upload ảnh / JSON), đưa vào mô hình dự đoán và trả kết quả cho người dùng.
-
-**Đầu ra:**
-- `server.py` chạy ổn định trên local.
+## CHƯƠNG 4: TRIỂN KHAI VÀ PUBLIC HỆ THỐNG (DevOps Specialist)
+### 4.1. Quy trình Dockerization ứng dụng .NET
+- **4.1.1. Viết Dockerfile tối ưu cho .NET 8 Runtime**
+- **4.1.2. Build và quản lý Docker Image**
+### 4.2. Cấu hình CORS và Port Mapping cho môi trường Production
+### 4.3. Triển khai truy cập từ xa (Public Link)
+- **4.3.1. Sử dụng Cloudflare Tunnel để tạo URL công khai (Public Domain)**
+- **4.3.2. Kiểm tra kết nối từ Internet vào Docker Container**
 
 ---
 
-### Thành viên C: DevOps Specialist — **Phạm Thị Thùy**
-Đảm bảo ứng dụng chạy được mọi nơi và người khác có thể truy cập dễ dàng.
-
-**Nhiệm vụ cụ thể:**
-- Containerization: viết `Dockerfile`, cấu hình môi trường (`requirements.txt`), build Docker Image và chạy Container.
-- Cấu hình mạng: thiết lập host `0.0.0.0` và ánh xạ port để server nhận request từ ngoài Docker.
-- Public Link: dùng công cụ như **localtunnel** để tạo public URL (ví dụ: `https://ai-model.loca.lt`) cho bạn bè truy cập từ Internet.
-
-**Đầu ra:**
-- Ứng dụng chạy trong Docker
-- Public URL truy cập từ xa
+## CHƯƠNG 5: GIAO DIỆN NGƯỜI DÙNG VÀ TÍCH HỢP HỆ THỐNG (Full-stack & Client)
+### 5.1. Xây dựng giao diện Web tải lên ảnh vệ tinh
+- **5.1.1. Logic xử lý Preview ảnh trước khi gửi**
+- **5.1.2. Gọi API và xử lý kết quả JSON từ Backend**
+### 5.2. Hiển thị kết quả dự đoán và độ tin cậy (Confidence)
+### 5.3. Kiểm thử tích hợp toàn diện hệ thống (End-to-End Testing)
+### 5.4. Đánh giá hiệu năng và trải nghiệm người dùng
 
 ---
 
-### Thành viên D: Full-stack & Client Integration — **Bế Văn Duy**
-Đảm bảo người dùng có cách tương tác trực quan và đa dạng với hệ thống AI.
-
-**Nhiệm vụ cụ thể:**
-- Front-end Integration: tích hợp giao diện Web (HTML/CSS) trực tiếp vào server để người dùng upload/kéo-thả ảnh.
-- Client Script: viết `client.py` dùng `requests` để mô phỏng ứng dụng bên ngoài gọi API.
-- Kiểm thử: dùng Swagger Docs của FastAPI để test GET/POST.
-
-**Đầu ra:**
-- Web UI chạy mượt (tích hợp trong `server.py` hoặc file `index.html`)
-- `client.py` demo gọi API
-- Hướng dẫn test bằng Swagger
-
----
-
-## 3) Công nghệ sử dụng
-- Python 3.x
-- PyTorch / torchvision (model + training)
-- FastAPI + Uvicorn (API server)
-- Pillow (xử lý ảnh)
-- Docker (đóng gói môi trường)
-- localtunnel (public URL)
-
----
-
-## 4) Hướng dẫn chạy (Local)
-
-### 4.1 Cài dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### 4.2 Train model
-```bash
-python train.py
-```
-
-Sau khi train xong sẽ sinh ra file model dạng:
-- `image_model.pkl` (khuyến nghị)
-
-### 4.3 Chạy server
-```bash
-python server.py
-```
-
-Mở trình duyệt:
-- Web UI: `http://127.0.0.1:8000/`
-- Swagger Docs: `http://127.0.0.1:8000/docs`
-
----
-
-## 5) Hướng dẫn chạy bằng Docker
-
-### 5.1 Build image
-```bash
-docker build -t group5-image-classification .
-```
-
-### 5.2 Run container
-```bash
-docker run -p 8000:8000 group5-image-classification
-```
-
-Sau đó truy cập:
-- `http://127.0.0.1:8000/`
-
-> Lưu ý: Server trong Docker cần bind host `0.0.0.0`.
-
----
-
-## 6) Public URL bằng localtunnel (tham khảo)
-Cài localtunnel:
-```bash
-npm install -g localtunnel
-```
-
-Tạo public link:
-```bash
-lt --port 8000
-```
-
----
-
-## 7) Test API bằng client.py
-Ví dụ chạy:
-```bash
-python client.py
-```
-
----
-
-## 8) Ghi chú
-- Classes/labels: tùy theo dataset (ví dụ: Highway, Industrial, Pasture, Residential, River).
-- Khuyến nghị thống nhất tên file model: `model.pkl` hoặc `image_model.pkl` để tránh nhầm lẫn.
+## KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+## TÀI LIỆU THAM KHẢO
+## PHỤ LỤC
